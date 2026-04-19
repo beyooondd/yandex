@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RackTables · Yandex Style v3</title>
+<link href="https://fonts.googleapis.com/css2?family=YS+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   ТОЧНЫЕ ТОКЕНЫ ПО РЕФЕРЕНСАМ ЯНДЕКСА
+   Источник: финансовый дашборд + календарь Яндекса
+═══════════════════════════════════════════════ */
+:root {
+  /* Цвета — точно с дашборда */
+  --y-black:    #21201F;   /* основной текст */
+  --y-black-2:  #3C3B39;   /* вторичный текст */
+  --y-gray-1:   #6B6A67;   /* подписи */
+  --y-gray-2:   #9B9A97;   /* tertiary */
+  --y-gray-3:   #C9C8C5;   /* borders */
+  --y-gray-4:   #EEEEED;   /* dividers */
+  --y-gray-5:   #F5F5F4;   /* bg secondary */
+  --y-white:    #FFFFFF;
+
+  /* Акценты */
+  --y-yellow:   #FFD700;   /* кнопки, акценты */
+  --y-yellow-2: #FFC200;   /* hover */
+  --y-yellow-bg:#FFF9E0;   /* светлый bg */
+  --y-red:      #FF0000;   /* выходные, ошибки — точно с календаря */
+  --y-red-soft: #FF3333;
+  --y-red-bg:   #FFF0F0;
+  --y-green:    #1DB954;   /* рост +% — точно с дашборда */
+  --y-green-bg: #EDFBF3;
+  --y-blue:     #0077FF;   /* ссылки */
+  --y-blue-bg:  #EBF4FF;
+  --y-orange:   #FF7700;
+  --y-orange-bg:#FFF3E8;
+
+  /* Типографика — точно YS Text */
+  --font: 'YS Text', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Скругления — как в референсах */
+  --r-xs:  4px;
+  --r-sm:  8px;
+  --r-md:  12px;
+  --r-lg:  16px;
+  --r-xl:  20px;
+
+  /* Тени — минимальные, как на дашборде */
+  --sh-card: 0 2px 12px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04);
+  --sh-none: none;
+
+  --ease: 120ms cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  font-family: var(--font);
+  background: var(--y-gray-5);
+  color: var(--y-black);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+button, select, input, textarea { font-family: var(--font); }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   TOPBAR — чёрный, точно как Яндекс
+═══════════════════════════════════════════════ */
+.topbar {
+  height: 50px;
+  background: var(--y-black);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 300;
+}
+.t-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 32px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.t-logo-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--y-yellow);
+  border-radius: var(--r-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t-logo-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -.3px;
+  line-height: 1;
+}
+.t-logo-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,.4);
+  font-weight: 400;
+  margin-top: 1px;
+}
+.t-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
+}
+.t-nav-item {
+  height: 50px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,.5);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color var(--ease), border-color var(--ease);
+  white-space: nowrap;
+}
+.t-nav-item:hover { color: rgba(255,255,255,.85); }
+.t-nav-item.on { color: #fff; border-bottom-color: var(--y-yellow); }
+.t-right { display: flex; align-items: center; gap: 12px; }
+.t-search {
+  width: 232px;
+  height: 32px;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 7px;
+  transition: background var(--ease);
+}
+.t-search:hover, .t-search:focus-within {
+  background: rgba(255,255,255,.16);
+  border-color: rgba(255,255,255,.2);
+}
+.t-search svg { color: rgba(255,255,255,.35); flex-shrink: 0; }
+.t-search input {
+  background: none; border: none; outline: none;
+  font-size: 13px; color: #fff; width: 100%;
+}
+.t-search input::placeholder { color: rgba(255,255,255,.3); }
+.t-kbd {
+  font-size: 10px; color: rgba(255,255,255,.2);
+  background: rgba(255,255,255,.08); border-radius: 3px; padding: 1px 5px;
+}
+.t-avatar {
+  width: 28px; height: 28px; background: var(--y-yellow);
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 11px; font-weight: 700;
+  color: var(--y-black); cursor: pointer; flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   BREADCRUMB
+═══════════════════════════════════════════════ */
+.crumb-bar {
+  height: 36px;
+  background: var(--y-white);
+  border-bottom: 1px solid var(--y-gray-4);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--y-gray-1);
+}
+.crumb-bar a { color: var(--y-blue); }
+.crumb-bar a:hover { text-decoration: underline; }
+.crumb-sep { color: var(--y-gray-3); }
+.crumb-cur { color: var(--y-black); font-weight: 500; }
+
+/* ═══════════════════════════════════════════════
+   КНОПКИ — точно как Яндекс
+═══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 16px;
+  border-radius: var(--r-sm);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: all var(--ease); white-space: nowrap;
+}
+/* Жёлтая — главная, точно как "Применить" в календаре */
+.btn-action {
+  background: var(--y-yellow);
+  color: var(--y-black);
+}
+.btn-action:hover { background: var(--y-yellow-2); }
+
+/* Серая — вторичная, как "Очистить" */
+.btn-normal {
+  background: var(--y-gray-4);
+  color: var(--y-black-2);
+}
+.btn-normal:hover { background: var(--y-gray-3); }
+
+/* Контурная */
+.btn-outline {
+  background: transparent;
+  color: var(--y-black-2);
+  border: 1px solid var(--y-gray-3);
+}
+.btn-outline:hover { background: var(--y-gray-5); border-color: var(--y-gray-2); }
+
+/* Иконка */
+.btn-icon {
+  width: 32px; height: 32px; padding: 0;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--y-gray-4);
+  color: var(--y-gray-1);
+  border-radius: var(--r-sm);
+}
+.btn-icon:hover { background: var(--y-gray-5); color: var(--y-black); }
+
+/* Опасная */
+.btn-danger {
+  background: transparent;
+  color: var(--y-red-soft);
+  border: 1px solid rgba(255,0,0,.2);
+}
+.btn-danger:hover { background: var(--y-red-bg); }
+
+.btn-sm { height: 28px; padding: 0 12px; font-size: 12px; border-radius: var(--r-xs); }
+
+/* ═══════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════ */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 252px;
+  gap: 14px;
+  padding: 16px 24px;
+  max-width: 1380px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* ═══════════════════════════════════════════════
+   КАРТОЧКА — как на дашборде Яндекса
+   Белая, с тонкой тенью, скругления 12px
+═══════════════════════════════════════════════ */
+.card {
+  background: var(--y-white);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+}
+
+/* ── Заголовок карточки ── */
+.card-hdr {
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--y-gray-4);
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--y-black);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -.2px;
+}
+/* Бейджик счётчика — как на дашборде */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  background: var(--y-gray-5);
+  border: 1px solid var(--y-gray-4);
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--y-gray-1);
+}
+.card-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* ═══════════════════════════════════════════════
+   ТУЛБАР
+═══════════════════════════════════════════════ */
+.toolbar {
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--y-gray-4);
+  background: var(--y-gray-5);
+  flex-wrap: wrap;
+}
+.search-field {
+  flex: 1;
+  max-width: 280px;
+  height: 30px;
+  background: var(--y-white);
+  border: 1.5px solid var(--y-gray-3);
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  gap: 6px;
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+.search-field:focus-within {
+  border-color: var(--y-blue);
+  box-shadow: 0 0 0 3px rgba(0,119,255,.1);
+}
+.search-field svg { color: var(--y-gray-2); flex-shrink: 0; }
+.search-field input {
+  border: none; outline: none; background: none;
+  font-size: 12.5px; color: var(--y-black); width: 100%;
+}
+.search-field input::placeholder { color: var(--y-gray-2); }
+
+/* Яндекс-стайл select */
+.y-select {
+  height: 30px;
+  padding: 0 26px 0 10px;
+  background: var(--y-white)
+    url("data:image/svg+xml,%3Csvg width='10' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239B9A97' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  border: 1.5px solid var(--y-gray-3);
+  border-radius: var(--r-xs);
+  font-size: 12.5px;
+  color: var(--y-black);
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  transition: border-color var(--ease);
+}
+.y-select:focus { border-color: var(--y-blue); }
+
+/* Чипы — как в референсе (день/неделя/месяц) */
+.chip-group { display: flex; align-items: center; gap: 1px; background: var(--y-gray-4); border-radius: var(--r-xs); padding: 2px; }
+.chip {
+  height: 24px; padding: 0 10px;
+  border-radius: 4px;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--y-gray-1);
+  transition: all var(--ease);
+  display: flex; align-items: center; gap: 4px;
+}
+.chip:hover { color: var(--y-black); }
+.chip.on { background: var(--y-white); color: var(--y-black); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+
+/* ── Сепаратор тулбара ── */
+.divv { width: 1px; height: 18px; background: var(--y-gray-4); }
+
+/* ═══════════════════════════════════════════════
+   SELECTION BAR
+═══════════════════════════════════════════════ */
+.sel-bar {
+  height: 40px;
+  padding: 0 18px;
+  background: var(--y-blue-bg);
+  border-bottom: 1px solid #BFD8FF;
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+.sel-bar.on { display: flex; }
+.sel-count { font-size: 13px; font-weight: 600; color: var(--y-blue); }
+.sel-acts { margin-left: auto; display: flex; gap: 6px; }
+
+/* ═══════════════════════════════════════════════
+   ТАБЛИЦА — точно как в Яндекс дашборде
+   Чёткие строки, нет полосатости
+═══════════════════════════════════════════════ */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+  height: 36px;
+  padding: 0 12px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--y-gray-2);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  border-bottom: 1.5px solid var(--y-gray-4);
+  background: var(--y-gray-5);
+  white-space: nowrap;
+  user-select: none;
+}
+thead th:first-child { width: 36px; }
+thead th.sortable { cursor: pointer; }
+thead th.sortable:hover { color: var(--y-black-2); }
+thead th.sorted { color: var(--y-blue); }
+
+tbody tr {
+  border-bottom: 1px solid var(--y-gray-4);
+  transition: background var(--ease);
+  cursor: pointer;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--y-gray-5); }
+tbody tr.sel { background: var(--y-blue-bg); }
+tbody tr.issue { background: #FFFBF0; }
+tbody tr.issue:hover { background: #FFF5D6; }
+tbody tr.error-row { background: #FFF5F5; }
+tbody tr.error-row:hover { background: #FFECEC; }
+
+td {
+  height: 42px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--y-black);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* Чекбоксы */
+.cb { width: 15px; height: 15px; border: 1.5px solid var(--y-gray-3); border-radius: 3px; cursor: pointer; accent-color: var(--y-blue); }
+
+/* Ячейка с именем */
+.name-cell { display: flex; align-items: center; gap: 9px; }
+
+/* Иконки типов — как квадратные иконки сервисов в дашборде */
+.obj-ic {
+  width: 28px; height: 28px;
+  border-radius: var(--r-xs);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.ic-server  { background: #EAF2FE; }
+.ic-router  { background: #E8F9F1; }
+.ic-switch  { background: #F0EBFD; }
+.ic-pdu     { background: #FEF7E0; }
+.ic-patch   { background: var(--y-gray-5); border: 1px solid var(--y-gray-4); }
+.ic-disk    { background: #FDEEEE; }
+.ic-kvm     { background: #EAF2FE; }
+.ic-tape    { background: #EEF1FE; }
+
+/* Ссылка-объект */
+.obj-link {
+  font-size: 13px; font-weight: 500;
+  color: var(--y-blue);
+  cursor: pointer;
+  transition: color var(--ease);
+}
+.obj-link:hover { text-decoration: underline; }
+.obj-link.err { color: var(--y-red-soft); }
+.obj-sub { font-size: 11px; color: var(--y-gray-2); margin-top: 1px; line-height: 1; }
+
+/* Статус-точка */
+.sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.sdot-ok   { background: #1DB954; }
+.sdot-warn { background: #FF9500; }
+.sdot-err  { background: var(--y-red); }
+.sdot-unk  { background: var(--y-gray-3); }
+
+/* Тип-бейджи — точно как в дашборде Яндекса */
+.tbadge {
+  display: inline-flex; align-items: center;
+  height: 20px; padding: 0 7px;
+  border-radius: var(--r-xs);
+  font-size: 11.5px; font-weight: 500;
+  white-space: nowrap;
+}
+.tb-server { background: #EAF2FE; color: #0055A8; }
+.tb-router { background: #E8F9F1; color: #0A6B3A; }
+.tb-switch { background: #F0EBFD; color: #5B2DB0; }
+.tb-pdu    { background: #FEF7E0; color: #8A6000; }
+.tb-patch  { background: var(--y-gray-5); color: var(--y-gray-1); border: 1px solid var(--y-gray-4); }
+.tb-disk   { background: #FDEEEE; color: #A01010; }
+.tb-kvm    { background: #EAF2FE; color: #0055A8; }
+.tb-tape   { background: #EEF1FE; color: #2035A0; }
+
+/* Rack pill */
+.rack-pill {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px;
+  background: var(--y-gray-5);
+  border: 1px solid var(--y-gray-4);
+  border-radius: var(--r-xs);
+  font-size: 11.5px;
+  color: var(--y-gray-1);
+}
+
+/* Asset tag — моноширинный */
+.asset {
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  font-size: 11.5px;
+  color: var(--y-gray-1);
+  background: var(--y-gray-5);
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--y-gray-4);
+}
+
+/* Row actions */
+.row-acts { display: flex; align-items: center; gap: 2px; opacity: 0; transition: opacity var(--ease); }
+tr:hover .row-acts { opacity: 1; }
+.row-btn {
+  width: 26px; height: 26px; border-radius: var(--r-xs);
+  border: none; background: transparent;
+  color: var(--y-gray-2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--ease);
+}
+.row-btn:hover { background: var(--y-gray-4); color: var(--y-black); }
+
+/* ═══════════════════════════════════════════════
+   ПАГИНАЦИЯ
+═══════════════════════════════════════════════ */
+.pagination {
+  padding: 10px 18px;
+  border-top: 1px solid var(--y-gray-4);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--y-gray-5);
+}
+.page-info { font-size: 12px; color: var(--y-gray-1); margin-right: auto; }
+.pg-btn {
+  width: 30px; height: 30px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--y-gray-4);
+  background: var(--y-white);
+  color: var(--y-gray-1);
+  font-size: 12.5px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font);
+  transition: all var(--ease);
+}
+.pg-btn:hover { border-color: var(--y-gray-2); color: var(--y-black); }
+.pg-btn.cur { background: var(--y-yellow); border-color: var(--y-yellow-2); color: var(--y-black); font-weight: 700; }
+.pg-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ═══════════════════════════════════════════════
+   САЙДБАР
+═══════════════════════════════════════════════ */
+.sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+.s-hdr {
+  padding: 12px 16px 10px;
+  border-bottom: 1px solid var(--y-gray-4);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--y-black);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: -.1px;
+}
+.s-hdr svg { color: var(--y-gray-2); }
+.s-body { padding: 12px 16px; }
+
+/* Стат-карточки — точно как финансовый дашборд */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat-item {
+  padding: 10px 12px;
+  background: var(--y-gray-5);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--y-gray-4);
+}
+.stat-val { font-size: 22px; font-weight: 700; color: var(--y-black); line-height: 1; letter-spacing: -.5px; }
+.stat-lab { font-size: 11px; color: var(--y-gray-2); margin-top: 3px; }
+/* Зелёный/красный бейджик роста — точно с дашборда */
+.growth-badge {
+  display: inline-flex; align-items: center;
+  height: 18px; padding: 0 5px;
+  border-radius: 3px;
+  font-size: 11px; font-weight: 600;
+  margin-left: 5px;
+}
+.growth-pos { background: var(--y-green-bg); color: var(--y-green); }
+.growth-neg { background: var(--y-red-bg); color: var(--y-red-soft); }
+
+/* Тег-фильтры */
+.tag-logic { display: flex; align-items: center; gap: 2px; margin-bottom: 10px; background: var(--y-gray-4); border-radius: var(--r-xs); padding: 2px; width: fit-content; }
+.logic-btn {
+  height: 24px; padding: 0 10px;
+  border-radius: 3px;
+  font-size: 11.5px; font-weight: 600;
+  cursor: pointer; border: none;
+  background: transparent;
+  color: var(--y-gray-1);
+  transition: all var(--ease);
+}
+.logic-btn.on { background: var(--y-white); color: var(--y-black); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+.tag-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 4px; border-radius: var(--r-xs);
+  cursor: pointer; transition: background var(--ease);
+}
+.tag-row:hover { background: var(--y-gray-5); }
+.tag-row input { accent-color: var(--y-blue); width: 14px; height: 14px; flex-shrink: 0; }
+.tag-lab { font-size: 12.5px; color: var(--y-black); flex: 1; }
+.tag-n { font-size: 11px; color: var(--y-gray-2); background: var(--y-gray-5); border: 1px solid var(--y-gray-4); border-radius: 100px; padding: 1px 6px; }
+
+.tag-apply { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--y-gray-4); display: flex; gap: 6px; }
+
+/* Donut */
+.donut-wrap { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.leg { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.leg-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--y-gray-1); }
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.leg-val { font-weight: 700; color: var(--y-black); margin-left: auto; font-size: 12px; }
+
+/* Quick actions */
+.qa {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background var(--ease);
+}
+.qa:hover { background: var(--y-gray-5); }
+.qa-ic {
+  width: 32px; height: 32px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.qa-title { font-size: 12.5px; font-weight: 600; color: var(--y-black); }
+.qa-sub { font-size: 11px; color: var(--y-gray-2); }
+
+/* ═══════════════════════════════════════════════
+   DETAIL PAGE
+═══════════════════════════════════════════════ */
+.det-layout {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 14px;
+  padding: 16px 24px;
+  max-width: 1380px;
+  margin: 0 auto;
+  align-items: start;
+}
+.det-main { display: flex; flex-direction: column; gap: 12px; }
+.det-sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+/* Hero */
+.hero-card {
+  background: var(--y-white);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-card);
+  overflow: hidden;
+}
+.hero-top {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border-bottom: 1px solid var(--y-gray-4);
+}
+.hero-icon {
+  width: 52px; height: 52px;
+  background: #EAF2FE;
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hero-name { font-size: 22px; font-weight: 700; color: var(--y-black); letter-spacing: -.4px; line-height: 1.15; }
+.hero-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.hero-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-top: 2px; }
+
+/* Статус-теги — точно как на дашборде */
+.stag {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 22px; padding: 0 9px;
+  border-radius: 100px;
+  font-size: 12px; font-weight: 600;
+}
+.stag-ok   { background: var(--y-green-bg); color: var(--y-green); }
+.stag-warn { background: #FFF3CD; color: #996600; }
+.stag-err  { background: var(--y-red-bg); color: var(--y-red-soft); }
+
+/* Tabs — как "день / неделя / месяц" в календаре Яндекса */
+.tab-bar {
+  display: flex; align-items: center;
+  padding: 0 20px;
+  background: var(--y-white);
+  gap: 0;
+}
+.tab {
+  height: 42px; padding: 0 14px;
+  font-size: 13px; font-weight: 500;
+  color: var(--y-gray-1);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color var(--ease), border-color var(--ease);
+  white-space: nowrap;
+  display: flex; align-items: center; gap: 6px;
+}
+.tab:hover { color: var(--y-black-2); }
+.tab.on { color: var(--y-black); border-bottom-color: var(--y-yellow); font-weight: 600; }
+.tab-badge {
+  height: 17px; min-width: 17px; padding: 0 4px;
+  background: var(--y-gray-4); border-radius: 100px;
+  font-size: 10.5px; font-weight: 700;
+  color: var(--y-gray-1);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tab.on .tab-badge { background: var(--y-yellow-bg); color: #8A6000; }
+
+/* Tab content */
+.tab-pane { display: none; }
+.tab-pane.on { display: block; }
+
+/* Info grid */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.info-cell {
+  padding: 11px 16px;
+  border-right: 1px solid var(--y-gray-4);
+  border-bottom: 1px solid var(--y-gray-4);
+}
+.info-cell:nth-child(even) { border-right: none; }
+.info-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--y-gray-2); margin-bottom: 3px; }
+.info-val { font-size: 13px; color: var(--y-black); font-weight: 500; }
+.info-val.mono { font-family: 'SF Mono','Fira Code',monospace; font-size: 12px; color: var(--y-gray-1); }
+.info-val a { color: var(--y-blue); cursor: pointer; }
+.info-val a:hover { text-decoration: underline; }
+
+/* Custom attrs */
+.attrs-section { padding: 12px 16px; border-top: 1px solid var(--y-gray-4); }
+.attrs-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--y-gray-2); margin-bottom: 10px; }
+.attrs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.attr-card {
+  padding: 9px 12px;
+  background: var(--y-gray-5);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--y-gray-4);
+}
+.attr-label { font-size: 11px; color: var(--y-gray-2); margin-bottom: 2px; }
+.attr-val { font-size: 13px; font-weight: 600; color: var(--y-black); }
+
+/* Port table */
+.ptbl { width: 100%; border-collapse: collapse; }
+.ptbl thead th {
+  height: 34px; padding: 0 12px;
+  text-align: left; font-size: 11px; font-weight: 600;
+  color: var(--y-gray-2); text-transform: uppercase; letter-spacing: .6px;
+  border-bottom: 1px solid var(--y-gray-4); background: var(--y-gray-5);
+}
+.ptbl tbody tr { border-bottom: 1px solid var(--y-gray-4); transition: background var(--ease); }
+.ptbl tbody tr:hover { background: var(--y-gray-5); }
+.ptbl td { height: 38px; padding: 0 12px; font-size: 12.5px; }
+.port-ic { width: 22px; height: 22px; border-radius: 3px; background: #EAF2FE; display: inline-flex; align-items: center; justify-content: center; }
+.ps { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; }
+.ps-up { color: var(--y-green); }
+.ps-unk { color: var(--y-gray-2); }
+.link-obj { color: var(--y-blue); cursor: pointer; font-weight: 500; }
+.link-obj:hover { text-decoration: underline; }
+
+/* IP chip */
+.ip-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; background: var(--y-gray-5);
+  border: 1px solid var(--y-gray-4); border-radius: var(--r-xs);
+  font-family: 'SF Mono','Fira Code',monospace; font-size: 12px;
+}
+.ip-v { font-size: 10.5px; padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+.v4 { background: #EAF2FE; color: #0055A8; }
+.v6 { background: #F0EBFD; color: #5B2DB0; }
+
+/* Tags cloud */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px; }
+.tag-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 10px;
+  border-radius: 100px;
+  border: 1px solid var(--y-gray-3);
+  background: var(--y-white);
+  font-size: 12px; color: var(--y-black-2);
+  cursor: pointer; transition: all var(--ease);
+}
+.tag-pill:hover { border-color: var(--y-blue); color: var(--y-blue); background: var(--y-blue-bg); }
+.tag-pill.active { border-color: var(--y-green); color: var(--y-green); background: var(--y-green-bg); }
+.tag-add {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 24px; padding: 0 10px; border-radius: 100px;
+  border: 1.5px dashed var(--y-gray-3); background: transparent;
+  font-size: 12px; color: var(--y-gray-2); cursor: pointer; transition: all var(--ease);
+}
+.tag-add:hover { border-color: var(--y-blue); color: var(--y-blue); }
+
+/* Log */
+.log-item { display: flex; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--y-gray-4); }
+.log-item:last-child { border-bottom: none; }
+.log-dot-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 3px; }
+.log-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.ld-ok { background: var(--y-green); }
+.ld-warn { background: #FF9500; }
+.ld-info { background: var(--y-blue); }
+.log-time { font-size: 11px; color: var(--y-gray-2); min-width: 88px; padding-top: 2px; }
+.log-msg { font-size: 13px; color: var(--y-black); flex: 1; }
+.log-who { font-size: 11px; color: var(--y-gray-2); margin-top: 2px; }
+
+/* Rack viz */
+.rack-section { padding: 14px 16px; }
+.rack-frame {
+  width: 100%;
+  background: #18191C;
+  border-radius: var(--r-sm);
+  border: 1.5px solid #2A2D34;
+  overflow: hidden;
+}
+.ru { height: 20px; display: flex; align-items: center; border-bottom: 1px solid #23262E; }
+.ru-num { width: 26px; font-size: 9px; color: #4A4D56; text-align: center; flex-shrink: 0; font-family: monospace; }
+.ru-slot {
+  flex: 1; margin: 2px 6px 2px 2px; height: 16px;
+  border-radius: 2px; display: flex; align-items: center;
+  padding: 0 5px; font-size: 9px; font-weight: 500;
+  white-space: nowrap; overflow: hidden;
+}
+.rs-empty { background: transparent; }
+.rs-server  { background: #1A3A6A; color: #5AABF0; }
+.rs-this    { background: #0066CC; color: #fff; box-shadow: 0 0 0 1.5px #4A90E2; }
+.rs-router  { background: #0A4A2A; color: #5AF0AA; }
+.rs-switch  { background: #3A1A6A; color: #C0A0F0; }
+.rs-pdu     { background: #5A3A00; color: #F0C040; }
+.rs-patch   { background: #2A2D34; color: #7A8090; }
+
+/* Rack legend */
+.rack-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.rl-item { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--y-gray-1); }
+.rl-dot { width: 9px; height: 9px; border-radius: 2px; }
+
+/* Alert */
+.alert-box {
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 10px 14px; border-radius: var(--r-sm);
+  margin-bottom: 10px;
+}
+.ab-warn { background: #FFF8E6; border: 1px solid #FCD34D; }
+.ab-err  { background: var(--y-red-bg); border: 1px solid #FCA5A5; }
+.ab-info { background: var(--y-blue-bg); border: 1px solid #BFD8FF; }
+.ab-title { font-size: 12.5px; font-weight: 700; color: var(--y-black); margin-bottom: 2px; }
+.ab-text  { font-size: 12px; color: var(--y-gray-1); line-height: 1.4; }
+
+/* Summary mini rows */
+.mini-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--y-gray-4); }
+.mini-row:last-child { border-bottom: none; }
+.mini-label { font-size: 12px; color: var(--y-gray-1); }
+.mini-val { font-size: 12.5px; font-weight: 600; color: var(--y-black); text-align: right; }
+.mini-val.blue { color: var(--y-blue); cursor: pointer; font-weight: 500; }
+.mini-val.blue:hover { text-decoration: underline; }
+.mini-val.mono { font-family: 'SF Mono','Fira Code',monospace; font-size: 11.5px; }
+
+/* Метрики — как барчарт в финансовом отчёте */
+.metric-row { display: flex; align-items: center; gap: 9px; padding: 4px 0; }
+.metric-label { font-size: 12px; color: var(--y-gray-1); min-width: 36px; }
+.metric-track { flex: 1; height: 5px; background: var(--y-gray-4); border-radius: 3px; overflow: hidden; }
+.metric-fill { height: 100%; border-radius: 3px; }
+.metric-pct { font-size: 12px; font-weight: 700; color: var(--y-black); min-width: 30px; text-align: right; }
+
+/* Health score */
+.health-score { font-size: 28px; font-weight: 700; color: var(--y-black); letter-spacing: -.5px; }
+.health-label { font-size: 11px; color: var(--y-gray-2); margin-top: 1px; }
+.health-bar { height: 7px; background: var(--y-gray-4); border-radius: 4px; overflow: hidden; margin: 8px 0 3px; }
+.health-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--y-green) 0%, #34D399 100%); }
+
+/* Linked objects */
+.linked-item { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: var(--r-sm); cursor: pointer; transition: background var(--ease); }
+.linked-item:hover { background: var(--y-gray-5); }
+.li-icon { width: 30px; height: 30px; border-radius: var(--r-xs); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.li-name { font-size: 12.5px; font-weight: 600; color: var(--y-black); }
+.li-via  { font-size: 11px; color: var(--y-gray-2); }
+</style>
+</head>
+<body>
+
+<!-- ═══════ TOPBAR ═══════ -->
+<header class="topbar">
+  <div class="t-logo" onclick="goTo('list')">
+    <div class="t-logo-mark">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <rect x="1" y="1" width="5" height="5" rx="1" fill="#21201F"/>
+        <rect x="8" y="1" width="5" height="5" rx="1" fill="#21201F"/>
+        <rect x="1" y="8" width="5" height="5" rx="1" fill="#21201F"/>
+        <rect x="8" y="8" width="5" height="6" rx="1" fill="#21201F"/>
+      </svg>
+    </div>
+    <div>
+      <div class="t-logo-text">RackTables</div>
+      <div class="t-logo-sub">Infrastructure</div>
+    </div>
+  </div>
+  <nav class="t-nav">
+    <span class="t-nav-item on" onclick="goTo('list')">Objects</span>
+    <span class="t-nav-item" onclick="goTo('list')">IPv4 Space</span>
+    <span class="t-nav-item" onclick="goTo('list')">Rackspace</span>
+    <span class="t-nav-item" onclick="goTo('list')">Cables</span>
+    <span class="t-nav-item" onclick="goTo('list')">Reports</span>
+  </nav>
+  <div class="t-right">
+    <div class="t-search">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M9 9l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <input placeholder="Поиск объектов, IP, тегов…">
+      <span class="t-kbd">⌘K</span>
+    </div>
+    <div class="t-avatar">RA</div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════
+     SCREEN 1 — OBJECTS LIST
+═══════════════════════════════════ -->
+<div id="pg-list" class="screen active">
+
+  <div class="crumb-bar">
+    <a href="#">Главная</a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-cur">Объекты</span>
+  </div>
+
+  <div class="layout">
+
+    <!-- MAIN CARD -->
+    <div class="card">
+
+      <!-- Header -->
+      <div class="card-hdr">
+        <div class="card-title">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="1" y="1" width="6" height="6" rx="1.5" fill="#0077FF" opacity=".7"/>
+            <rect x="9" y="1" width="6" height="6" rx="1.5" fill="#0077FF" opacity=".7"/>
+            <rect x="1" y="9" width="6" height="6" rx="1.5" fill="#0077FF" opacity=".7"/>
+            <rect x="9" y="9" width="6" height="6" rx="1.5" fill="#0077FF" opacity=".3"/>
+          </svg>
+          Объекты
+          <span class="count-badge">63</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-outline">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v7M2.5 5.5L6 9l3.5-3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Экспорт
+          </button>
+          <button class="btn btn-action">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Добавить объект
+          </button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="search-field">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1.4"/><path d="M9 9l2.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <input placeholder="Поиск по имени, тегу…" oninput="filterRows(this.value)">
+        </div>
+        <select class="y-select" onchange="filterType(this.value)">
+          <option value="">Все типы</option>
+          <option>Server</option><option>Router</option>
+          <option>Network switch</option><option>PDU</option>
+          <option>PatchPanel</option><option>DiskArray</option>
+        </select>
+        <div class="divv"></div>
+        <!-- Chip-group как в Яндекс-календаре -->
+        <div class="chip-group">
+          <button class="chip on" onclick="toggleChip(this)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#1DB954;display:inline-block"></span>
+            production
+          </button>
+          <button class="chip" onclick="toggleChip(this)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#0077FF;display:inline-block"></span>
+            network
+          </button>
+          <button class="chip" onclick="toggleChip(this)">
+            <span style="width:6px;height:6px;border-radius:50%;background:#FF9500;display:inline-block"></span>
+            testing
+          </button>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:5px">
+          <button class="btn-icon btn" title="Настройка колонок">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.3"/><rect x="8.5" y="1" width="3.5" height="11" rx="1" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selection bar -->
+      <div class="sel-bar" id="selBar">
+        <input type="checkbox" class="cb" checked onchange="clearSel()">
+        <span class="sel-count" id="selCount">0 выбрано</span>
+        <div class="sel-acts">
+          <button class="btn btn-outline btn-sm">Переместить в стойку</button>
+          <button class="btn btn-outline btn-sm">Добавить тег</button>
+          <button class="btn btn-danger btn-sm">Удалить</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="tbl-wrap">
+        <table id="mainTbl">
+          <thead>
+            <tr>
+              <th><input type="checkbox" class="cb" id="selAll" onchange="toggleAll(this)"></th>
+              <th class="sortable sorted">
+                Название
+                <svg style="display:inline;vertical-align:middle;margin-left:3px" width="8" height="9" viewBox="0 0 8 9" fill="none"><path d="M4 1v7M1 4.5L4 1 7 4.5" stroke="var(--y-blue)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </th>
+              <th class="sortable">Тип</th>
+              <th class="sortable">Метка</th>
+              <th class="sortable">Asset tag</th>
+              <th class="sortable">Стойка / ряд</th>
+              <th style="width:80px"></th>
+            </tr>
+          </thead>
+          <tbody id="tblBody">
+
+<!-- London server 4 — с предупреждением -->
+<tr class="issue" onclick="goTo('detail')" id="r-ls4">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell">
+    <span class="sdot sdot-warn"></span>
+    <div class="obj-ic ic-server">
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y="1.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><rect x=".5" y="7.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><circle cx="10.5" cy="3.5" r=".9" fill="#0055A8"/><circle cx="10.5" cy="9.5" r=".9" fill="#1DB954"/></svg>
+    </div>
+    <div>
+      <div class="obj-link">London server 4</div>
+      <div class="obj-sub">lserver04 · maintenance</div>
+    </div>
+  </div></td>
+  <td><span class="tbadge tb-server">Server</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">lserver04</td>
+  <td><span class="asset">srv503</span></td>
+  <td><span class="rack-pill">🗄 Row 1R01</span></td>
+  <td><div class="row-acts">
+    <button class="row-btn" onclick="event.stopPropagation();goTo('detail')" title="Открыть"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="row-btn" onclick="event.stopPropagation()" title="Редактировать"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 7l1.2-1.2 4-4L8.5 3l-4 4L3 8.5 2 7z" stroke="currentColor" stroke-width="1.1"/></svg></button>
+    <button class="row-btn" onclick="event.stopPropagation()" title="Ещё"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button>
+  </div></td>
+</tr>
+
+<!-- London server 1–3 -->
+<tr onclick="goTo('detail')" style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-server"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y="1.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><rect x=".5" y="7.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><circle cx="10.5" cy="3.5" r=".9" fill="#0055A8"/><circle cx="10.5" cy="9.5" r=".9" fill="#1DB954"/></svg></div><div><div class="obj-link">London server 1</div><div class="obj-sub">lserver01 · srv500</div></div></div></td>
+  <td><span class="tbadge tb-server">Server</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">lserver01</td>
+  <td><span class="asset">srv500</span></td>
+  <td><span class="rack-pill">🗄 Row 1R01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation();goTo('detail')"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-server"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y="1.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><rect x=".5" y="7.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><circle cx="10.5" cy="3.5" r=".9" fill="#0055A8"/><circle cx="10.5" cy="9.5" r=".9" fill="#1DB954"/></svg></div><div><div class="obj-link">London server 2</div><div class="obj-sub">lserver02 · srv501</div></div></div></td>
+  <td><span class="tbadge tb-server">Server</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">lserver02</td>
+  <td><span class="asset">srv501</span></td>
+  <td><span class="rack-pill">🗄 Row 1R01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-server"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y="1.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><rect x=".5" y="7.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><circle cx="10.5" cy="3.5" r=".9" fill="#0055A8"/><circle cx="10.5" cy="9.5" r=".9" fill="#1DB954"/></svg></div><div><div class="obj-link">London server 3</div><div class="obj-sub">lserver03 · srv502</div></div></div></td>
+  <td><span class="tbadge tb-server">Server</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">lserver03</td>
+  <td><span class="asset">srv502</span></td>
+  <td><span class="rack-pill">🗄 Row 1R01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<!-- Router -->
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-router"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#0A6B3A" stroke-width="1.2"/><path d="M2.5 6.5h8M6.5 2.5v8" stroke="#0A6B3A" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="obj-link">london router</div><div class="obj-sub" style="color:#FF9500">testing</div></div></div></td>
+  <td><span class="tbadge tb-router">Router</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">bbltr1</td>
+  <td><span class="asset">net247</span></td>
+  <td><span class="rack-pill">🗄 Row 1R02</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<!-- Network switch -->
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-switch"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="4" width="11" height="5" rx="1" stroke="#5B2DB0" stroke-width="1.2"/><path d="M3 6.5h7" stroke="#5B2DB0" stroke-width="1.2" stroke-linecap="round"/><circle cx="3" cy="6.5" r=".9" fill="#5B2DB0"/><circle cx="10" cy="6.5" r=".9" fill="#5B2DB0"/></svg></div><div><div class="obj-link">london LB</div><div class="obj-sub">lb · net1000</div></div></div></td>
+  <td><span class="tbadge tb-switch">Network switch</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">lb</td>
+  <td><span class="asset">net1000</span></td>
+  <td><span class="rack-pill">🗄 Row 1R02</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<!-- PDU -->
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-pdu"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v4M4 2.5l2.5-1.5 2.5 1.5" stroke="#8A6000" stroke-width="1.2" stroke-linecap="round"/><rect x="1" y="6" width="11" height="5" rx="1" stroke="#8A6000" stroke-width="1.2"/></svg></div><div><div class="obj-link">[PDU]</div><div class="obj-sub">CF-ANY100</div></div></div></td>
+  <td><span class="tbadge tb-pdu">PDU</span></td>
+  <td></td>
+  <td><span class="asset">CF-ANY100</span></td>
+  <td><span class="rack-pill">🗄 Row 1R01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<!-- mps2 ERROR -->
+<tr class="error-row" style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-err"></span><div class="obj-ic ic-server"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x=".5" y="1.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><rect x=".5" y="7.5" width="12" height="4" rx="1" stroke="#0055A8" stroke-width="1.2"/><circle cx="10.5" cy="3.5" r=".9" fill="#0055A8"/><circle cx="10.5" cy="9.5" r=".9" fill="#FF0000"/></svg></div><div><div class="obj-link err">mps2</div><div class="obj-sub" style="color:var(--y-red)">недоступен</div></div></div></td>
+  <td><span class="tbadge tb-server">Server</span></td>
+  <td style="color:var(--y-gray-1);font-size:12px">—</td>
+  <td><span class="asset">—</span></td>
+  <td><span class="rack-pill">🗄 Row 1M01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+<!-- KVM -->
+<tr style="cursor:pointer">
+  <td onclick="event.stopPropagation()"><input type="checkbox" class="cb" onchange="updateSel()"></td>
+  <td><div class="name-cell"><span class="sdot sdot-ok"></span><div class="obj-ic ic-kvm"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1.5" y="2" width="10" height="6" rx="1" stroke="#0055A8" stroke-width="1.2"/><path d="M4 9h5M6.5 8v2" stroke="#0055A8" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="obj-link">moscow kvm switch</div><div class="obj-sub" style="color:var(--y-green)">production</div></div></div></td>
+  <td><span class="tbadge tb-kvm">KVM switch</span></td>
+  <td></td>
+  <td><span class="asset">sw0002</span></td>
+  <td><span class="rack-pill">🗄 Row 1M01</span></td>
+  <td><div class="row-acts"><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1 5h8M6 1l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="row-btn" onclick="event.stopPropagation()"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="2" r=".9" fill="currentColor"/><circle cx="5" cy="5" r=".9" fill="currentColor"/><circle cx="5" cy="8" r=".9" fill="currentColor"/></svg></button></div></td>
+</tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <div class="page-info">Показано 1–20 из 63 объектов</div>
+        <select class="y-select" style="width:86px"><option>20 / стр.</option><option>50 / стр.</option></select>
+        <button class="pg-btn" disabled><svg width="6" height="10" viewBox="0 0 6 10" fill="none"><path d="M5 1L1 5l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button class="pg-btn cur">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <span style="font-size:12px;color:var(--y-gray-3)">…</span>
+        <button class="pg-btn">4</button>
+        <button class="pg-btn"><svg width="6" height="10" viewBox="0 0 6 10" fill="none"><path d="M1 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- Stats — как карточки финансового дашборда -->
+      <div class="card">
+        <div class="s-hdr">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 10V5.5l3-2.5 2.5 3 3-4V10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Обзор
+        </div>
+        <div class="s-body">
+          <div class="stat-grid">
+            <div class="stat-item">
+              <div class="stat-val">63</div>
+              <div class="stat-lab">Всего объектов</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" style="color:var(--y-red)">2</div>
+              <div class="stat-lab">Проблемы</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val">8<span class="growth-badge growth-pos">+2</span></div>
+              <div class="stat-lab">Production</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" style="color:#FF9500">2</div>
+              <div class="stat-lab">Testing</div>
+            </div>
+          </div>
+          <div class="donut-wrap">
+            <svg width="58" height="58" viewBox="0 0 58 58">
+              <circle cx="29" cy="29" r="22" fill="none" stroke="var(--y-gray-4)" stroke-width="8"/>
+              <circle cx="29" cy="29" r="22" fill="none" stroke="var(--y-blue)" stroke-width="8" stroke-dasharray="70 68" stroke-dashoffset="-5" transform="rotate(-90 29 29)"/>
+              <circle cx="29" cy="29" r="22" fill="none" stroke="#5B2DB0" stroke-width="8" stroke-dasharray="24 114" stroke-dashoffset="-75" transform="rotate(-90 29 29)"/>
+              <circle cx="29" cy="29" r="22" fill="none" stroke="#FF9500" stroke-width="8" stroke-dasharray="16 122" stroke-dashoffset="-99" transform="rotate(-90 29 29)"/>
+              <circle cx="29" cy="29" r="22" fill="none" stroke="var(--y-gray-3)" stroke-width="8" stroke-dasharray="28 110" stroke-dashoffset="-115" transform="rotate(-90 29 29)"/>
+              <text x="29" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="var(--y-black)">63</text>
+            </svg>
+            <div class="leg">
+              <div class="leg-row"><span class="leg-dot" style="background:var(--y-blue)"></span>Server<span class="leg-val">28</span></div>
+              <div class="leg-row"><span class="leg-dot" style="background:#5B2DB0"></span>Switch<span class="leg-val">10</span></div>
+              <div class="leg-row"><span class="leg-dot" style="background:#FF9500"></span>PDU<span class="leg-val">8</span></div>
+              <div class="leg-row"><span class="leg-dot" style="background:var(--y-gray-3)"></span>Прочее<span class="leg-val">17</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tag filters — как логика И/ИЛИ в дашборде -->
+      <div class="card">
+        <div class="s-hdr">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 3.5h10M3 6.5h7M5 9.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Фильтр по тегам
+        </div>
+        <div class="s-body">
+          <div class="tag-logic">
+            <button class="logic-btn on">И</button>
+            <button class="logic-btn" onclick="
+              this.closest('.tag-logic').querySelectorAll('.logic-btn').forEach(b=>b.classList.remove('on'));
+              this.classList.add('on')">ИЛИ</button>
+          </div>
+          <div>
+            <label class="tag-row"><input type="checkbox"><span class="tag-lab">load balancer</span><span class="tag-n">2</span></label>
+            <label class="tag-row"><input type="checkbox"><span class="tag-lab">medium network</span><span class="tag-n">3</span></label>
+            <label class="tag-row"><input type="checkbox" checked><span class="tag-lab">production</span><span class="tag-n">8</span></label>
+            <label class="tag-row"><input type="checkbox"><span class="tag-lab">testing</span><span class="tag-n">2</span></label>
+          </div>
+          <!-- Кнопки точно как в Яндекс-календаре -->
+          <div class="tag-apply">
+            <button class="btn btn-normal" style="flex:1;height:28px;font-size:12px">Очистить</button>
+            <button class="btn btn-action" style="flex:1;height:28px;font-size:12px">Применить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick actions -->
+      <div class="card">
+        <div class="s-hdr">Быстрые действия</div>
+        <div class="s-body" style="padding:6px 10px">
+          <div class="qa"><div class="qa-ic" style="background:var(--y-blue-bg)"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v11M1 6.5h11" stroke="var(--y-blue)" stroke-width="1.6" stroke-linecap="round"/></svg></div><div><div class="qa-title">Добавить объект</div><div class="qa-sub">Сервер, роутер…</div></div></div>
+          <div class="qa"><div class="qa-ic" style="background:var(--y-green-bg)"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 10L11 1M10 10H2V2" stroke="var(--y-green)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="qa-title">Импорт CSV</div><div class="qa-sub">Загрузить список</div></div></div>
+          <div class="qa" onclick="goTo('detail')"><div class="qa-ic" style="background:var(--y-orange-bg)"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="2" y="2" width="9" height="9" rx="1.5" stroke="var(--y-orange)" stroke-width="1.3"/><path d="M2 5.5h9M5.5 2v9" stroke="var(--y-orange)" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="qa-title">Вид стойки</div><div class="qa-sub">Визуализация</div></div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN 2 — OBJECT DETAIL
+═══════════════════════════════════ -->
+<div id="pg-detail" class="screen">
+
+  <div class="crumb-bar">
+    <a href="#" onclick="goTo('list');return false">Главная</a>
+    <span class="crumb-sep">/</span>
+    <a href="#" onclick="goTo('list');return false">Объекты</a>
+    <span class="crumb-sep">/</span>
+    <span class="crumb-cur">London server 4</span>
+  </div>
+
+  <div class="det-layout">
+
+    <!-- MAIN -->
+    <div class="det-main">
+
+      <!-- HERO -->
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-icon">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+              <rect x="2" y="5" width="22" height="7" rx="2" stroke="#0055A8" stroke-width="1.5"/>
+              <rect x="2" y="15" width="22" height="7" rx="2" stroke="#0055A8" stroke-width="1.5"/>
+              <circle cx="20" cy="8.5" r="1.8" fill="#0055A8"/>
+              <circle cx="16" cy="8.5" r="1.8" fill="#93C5FD"/>
+              <circle cx="20" cy="18.5" r="1.8" fill="#1DB954"/>
+              <circle cx="16" cy="18.5" r="1.8" fill="#FCD34D"/>
+            </svg>
+          </div>
+          <div style="flex:1">
+            <div class="hero-name">London server 4</div>
+            <div class="hero-meta">
+              <span class="tbadge tb-server" style="height:22px;font-size:12px">Server</span>
+              <span class="stag stag-warn">
+                <svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="#FF9500"/></svg>
+                Техобслуживание
+              </span>
+              <span style="font-size:12px;color:var(--y-gray-2)">lserver04</span>
+              <span class="asset">srv503</span>
+              <span style="font-size:12px;color:var(--y-gray-2)">· изменён 2ч назад</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-outline">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 8.5l1.2-1.2 4-4L8.5 4.5l-4 4L3 10 2 8.5z" stroke="currentColor" stroke-width="1.2"/></svg>
+              Изменить
+            </button>
+            <button class="btn btn-action">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 4v3M6 8.5v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Запись в лог
+            </button>
+            <button class="btn-icon btn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="2.5" r=".9" fill="currentColor"/><circle cx="6" cy="6" r=".9" fill="currentColor"/><circle cx="6" cy="9.5" r=".9" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- TABS — точно как «день / неделя / месяц» -->
+        <div class="tab-bar">
+          <div class="tab on" onclick="switchTab(this,'tp-props')">Свойства</div>
+          <div class="tab" onclick="switchTab(this,'tp-ports')">Порты <span class="tab-badge">12</span></div>
+          <div class="tab" onclick="switchTab(this,'tp-ip')">IP-адреса <span class="tab-badge">4</span></div>
+          <div class="tab" onclick="switchTab(this,'tp-tags')">Теги</div>
+          <div class="tab" onclick="switchTab(this,'tp-log')">Журнал <span class="tab-badge">8</span></div>
+        </div>
+
+        <!-- TAB: Свойства -->
+        <div id="tp-props" class="tab-pane on">
+          <div class="info-grid">
+            <div class="info-cell"><div class="info-label">Имя</div><div class="info-val">London server 4</div></div>
+            <div class="info-cell"><div class="info-label">Тип объекта</div><div class="info-val">Server</div></div>
+            <div class="info-cell"><div class="info-label">Метка</div><div class="info-val">lserver04</div></div>
+            <div class="info-cell"><div class="info-label">Asset tag</div><div class="info-val mono">srv503</div></div>
+            <div class="info-cell"><div class="info-label">Контейнер / стойка</div><div class="info-val"><a onclick="goTo('list')">Row 1R01, units 12–13</a></div></div>
+            <div class="info-cell"><div class="info-label">Статус</div><div class="info-val" style="color:#996600">Техобслуживание Apr 20</div></div>
+            <div class="info-cell"><div class="info-label">Создан</div><div class="info-val mono">2023-04-11 09:32</div></div>
+            <div class="info-cell"><div class="info-label">Изменён</div><div class="info-val mono">2026-04-17 14:20</div></div>
+          </div>
+          <div class="attrs-section">
+            <div class="attrs-title">Дополнительные атрибуты</div>
+            <div class="attrs-grid">
+              <div class="attr-card"><div class="attr-label">RAM</div><div class="attr-val">128 GB</div></div>
+              <div class="attr-card"><div class="attr-label">CPU</div><div class="attr-val">Xeon E5-2690</div></div>
+              <div class="attr-card"><div class="attr-label">ОС</div><div class="attr-val">Ubuntu 22.04 LTS</div></div>
+              <div class="attr-card"><div class="attr-label">Железо</div><div class="attr-val">Dell PowerEdge R750</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: Порты -->
+        <div id="tp-ports" class="tab-pane">
+          <div style="padding:9px 16px;border-bottom:1px solid var(--y-gray-4);display:flex;align-items:center;gap:10px">
+            <span style="font-size:12.5px;color:var(--y-gray-1)">12 портов · 3 подключены</span>
+            <button class="btn btn-action btn-sm" style="margin-left:auto">+ Добавить порт</button>
+          </div>
+          <table class="ptbl">
+            <thead><tr><th>Порт</th><th>Тип</th><th>Метка</th><th>Подключён к</th><th>Состояние</th></tr></thead>
+            <tbody>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="port-ic"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="3" width="8" height="4" rx="1" stroke="var(--y-blue)" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="var(--y-blue)" stroke-width="1.1" stroke-linecap="round"/></svg></div><span style="font-weight:500">eth0</span></div></td><td style="color:var(--y-gray-1);font-size:12px">1000Base-T</td><td style="color:var(--y-gray-1);font-size:12px">Management</td><td><span class="link-obj" onclick="goTo('list')">london LB</span> <span style="font-size:11px;color:var(--y-gray-2)">gi0/1</span></td><td><span class="ps ps-up"><svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="#1DB954"/></svg> Up</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="port-ic"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="3" width="8" height="4" rx="1" stroke="var(--y-blue)" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="var(--y-blue)" stroke-width="1.1" stroke-linecap="round"/></svg></div><span style="font-weight:500">eth1</span></div></td><td style="color:var(--y-gray-1);font-size:12px">1000Base-T</td><td style="color:var(--y-gray-1);font-size:12px">Data</td><td><span class="link-obj" onclick="goTo('list')">londonswitch1</span> <span style="font-size:11px;color:var(--y-gray-2)">gi1/4</span></td><td><span class="ps ps-up"><svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="#1DB954"/></svg> Up</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="port-ic"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="3" width="8" height="4" rx="1" stroke="var(--y-blue)" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="var(--y-blue)" stroke-width="1.1" stroke-linecap="round"/></svg></div><span style="font-weight:500">eth2</span></div></td><td style="color:var(--y-gray-1);font-size:12px">1000Base-T</td><td style="color:var(--y-gray-1);font-size:12px">Backup</td><td style="color:var(--y-gray-2);font-size:12px">—</td><td><span class="ps ps-unk"><svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="var(--y-gray-3)"/></svg> Unknown</span></td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:7px"><div class="port-ic"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><rect x="1" y="3" width="8" height="4" rx="1" stroke="var(--y-blue)" stroke-width="1.1"/><path d="M3 3V2M7 3V2" stroke="var(--y-blue)" stroke-width="1.1" stroke-linecap="round"/></svg></div><span style="font-weight:500">IPMI</span></div></td><td style="color:var(--y-gray-1);font-size:12px">100Base-TX</td><td style="color:var(--y-gray-1);font-size:12px">iDRAC</td><td><span class="link-obj" onclick="goTo('list')">moscow kvm switch</span></td><td><span class="ps ps-up"><svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="#1DB954"/></svg> Up</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB: IP -->
+        <div id="tp-ip" class="tab-pane">
+          <div style="padding:9px 16px;border-bottom:1px solid var(--y-gray-4);display:flex;align-items:center">
+            <span style="font-size:12.5px;color:var(--y-gray-1)">4 адреса</span>
+            <button class="btn btn-action btn-sm" style="margin-left:auto">Назначить IP</button>
+          </div>
+          <table class="ptbl">
+            <thead><tr><th>Адрес</th><th>Версия</th><th>Сеть</th><th>Назначение</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ip-chip">10.0.1.104</span></td><td><span class="ip-v v4">IPv4</span></td><td><span class="link-obj">10.0.1.0/24</span></td><td style="font-size:12px;color:var(--y-gray-1)">Management</td></tr>
+              <tr><td><span class="ip-chip">10.0.2.104</span></td><td><span class="ip-v v4">IPv4</span></td><td><span class="link-obj">10.0.2.0/24</span></td><td style="font-size:12px;color:var(--y-gray-1)">Data</td></tr>
+              <tr><td><span class="ip-chip">172.16.0.54</span></td><td><span class="ip-v v4">IPv4</span></td><td><span class="link-obj">172.16.0.0/16</span></td><td style="font-size:12px;color:var(--y-gray-1)">IPMI</td></tr>
+              <tr><td><span class="ip-chip" style="font-size:11px">2001:db8::68</span></td><td><span class="ip-v v6">IPv6</span></td><td><span class="link-obj">2001:db8::/32</span></td><td style="font-size:12px;color:var(--y-gray-1)">Data (v6)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB: Теги -->
+        <div id="tp-tags" class="tab-pane">
+          <div class="tag-cloud">
+            <span class="tag-pill active">production</span>
+            <span class="tag-pill active">london-dc</span>
+            <span class="tag-pill">medium network</span>
+            <span class="tag-pill">dell-hardware</span>
+            <span class="tag-pill">ubuntu</span>
+            <span class="tag-pill">row-1r01</span>
+            <button class="tag-add">+ Добавить тег</button>
+          </div>
+        </div>
+
+        <!-- TAB: Журнал -->
+        <div id="tp-log" class="tab-pane">
+          <div class="log-item"><div class="log-dot-wrap"><div class="log-dot ld-warn"></div></div><div class="log-time">17 апр, 14:20</div><div><div class="log-msg">Запланировано техобслуживание на 20 апр 02:00–06:00 UTC</div><div class="log-who">admin</div></div></div>
+          <div class="log-item"><div class="log-dot-wrap"><div class="log-dot ld-ok"></div></div><div class="log-time">15 апр, 09:11</div><div><div class="log-msg">IP 10.0.2.104 назначен на eth1 (Data)</div><div class="log-who">netops</div></div></div>
+          <div class="log-item"><div class="log-dot-wrap"><div class="log-dot ld-info"></div></div><div class="log-time">12 апр, 17:43</div><div><div class="log-msg">Порт eth0 подключён к london LB gi0/1</div><div class="log-who">netops</div></div></div>
+          <div class="log-item"><div class="log-dot-wrap"><div class="log-dot ld-ok"></div></div><div class="log-time">11 апр, 10:05</div><div><div class="log-msg">Объект создан. Позиция: Row 1R01, units 12–13</div><div class="log-who">admin</div></div></div>
+        </div>
+
+      </div><!-- /hero-card -->
+
+      <!-- Rack viz -->
+      <div class="card">
+        <div class="card-hdr">
+          <div class="card-title" style="font-size:13.5px">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1.5" y="1.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 5h11M1.5 8h11" stroke="currentColor" stroke-width="1.3"/></svg>
+            Стойка — Row 1R01
+          </div>
+          <span style="font-size:12px;color:var(--y-gray-2);margin-left:auto">Units 12–13</span>
+        </div>
+        <div class="rack-section">
+          <div class="rack-frame">
+            <div class="ru"><span class="ru-num">9</span><div class="ru-slot rs-patch">PatchPanel-A</div></div>
+            <div class="ru"><span class="ru-num">10</span><div class="ru-slot rs-patch">PatchPanel-B</div></div>
+            <div class="ru"><span class="ru-num">11</span><div class="ru-slot rs-switch">londonswitch1</div></div>
+            <div class="ru"><span class="ru-num">12</span><div class="ru-slot rs-this">▶ London server 4</div></div>
+            <div class="ru"><span class="ru-num">13</span><div class="ru-slot rs-this" style="opacity:.65">  └── 2U</div></div>
+            <div class="ru"><span class="ru-num">14</span><div class="ru-slot rs-server">London server 5</div></div>
+            <div class="ru"><span class="ru-num">15</span><div class="ru-slot rs-server">London server 6</div></div>
+            <div class="ru"><span class="ru-num">16</span><div class="ru-slot rs-empty"></div></div>
+            <div class="ru"><span class="ru-num">17</span><div class="ru-slot rs-pdu">[PDU]</div></div>
+          </div>
+          <div class="rack-legend">
+            <div class="rl-item"><span class="rl-dot" style="background:#0066CC"></span>Этот объект</div>
+            <div class="rl-item"><span class="rl-dot" style="background:#1A3A6A"></span>Server</div>
+            <div class="rl-item"><span class="rl-dot" style="background:#3A1A6A"></span>Switch</div>
+            <div class="rl-item"><span class="rl-dot" style="background:#2A2D34"></span>Patch</div>
+            <div class="rl-item"><span class="rl-dot" style="background:#5A3A00"></span>PDU</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /det-main -->
+
+    <!-- DETAIL SIDEBAR -->
+    <div class="det-sidebar">
+
+      <!-- Alert -->
+      <div class="alert-box ab-warn">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style="flex-shrink:0;margin-top:1px"><path d="M7.5 1.5L1 13h13L7.5 1.5z" stroke="#996600" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 6v3.5M7.5 11v.5" stroke="#996600" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <div><div class="ab-title">Техобслуживание</div><div class="ab-text">20 апр · 02:00–06:00 UTC</div></div>
+      </div>
+
+      <!-- Summary -->
+      <div class="card">
+        <div class="s-hdr">Сводка</div>
+        <div class="s-body">
+          <div class="mini-row"><span class="mini-label">Тип</span><span class="mini-val">Server</span></div>
+          <div class="mini-row"><span class="mini-label">Метка</span><span class="mini-val mono">lserver04</span></div>
+          <div class="mini-row"><span class="mini-label">Asset tag</span><span class="mini-val mono">srv503</span></div>
+          <div class="mini-row"><span class="mini-label">Стойка</span><span class="mini-val blue" onclick="goTo('list')">Row 1R01</span></div>
+          <div class="mini-row"><span class="mini-label">Units</span><span class="mini-val">12–13</span></div>
+          <div class="mini-row"><span class="mini-label">IP-адресов</span><span class="mini-val">4</span></div>
+          <div class="mini-row"><span class="mini-label">Портов</span><span class="mini-val">12 (3 активных)</span></div>
+        </div>
+      </div>
+
+      <!-- Health — как метрики в дашборде Яндекса -->
+      <div class="card">
+        <div class="s-hdr">Метрики</div>
+        <div class="s-body">
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <div class="health-score">78%</div>
+            <div class="health-label">здоровье системы</div>
+          </div>
+          <div class="health-bar"><div class="health-fill" style="width:78%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--y-gray-2);margin-bottom:10px"><span>0%</span><span>100%</span></div>
+          <div class="metric-row"><span class="metric-label">CPU</span><div class="metric-track"><div class="metric-fill" style="width:42%;background:#0077FF"></div></div><span class="metric-pct">42%</span></div>
+          <div class="metric-row"><span class="metric-label">RAM</span><div class="metric-track"><div class="metric-fill" style="width:67%;background:#8B5CF6"></div></div><span class="metric-pct">67%</span></div>
+          <div class="metric-row"><span class="metric-label">Disk</span><div class="metric-track"><div class="metric-fill" style="width:81%;background:#FF9500"></div></div><span class="metric-pct">81%</span></div>
+          <div class="metric-row"><span class="metric-label">Net</span><div class="metric-track"><div class="metric-fill" style="width:23%;background:#1DB954"></div></div><span class="metric-pct">23%</span></div>
+        </div>
+      </div>
+
+      <!-- Linked -->
+      <div class="card">
+        <div class="s-hdr">Связанные объекты</div>
+        <div class="s-body" style="padding:6px 10px">
+          <div class="linked-item" onclick="goTo('list')"><div class="li-icon" style="background:#F0EBFD"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="3.5" width="10" height="5" rx="1" stroke="#5B2DB0" stroke-width="1.2"/><path d="M2.5 6h7" stroke="#5B2DB0" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="li-name">london LB</div><div class="li-via">via eth0</div></div></div>
+          <div class="linked-item" onclick="goTo('list')"><div class="li-icon" style="background:#F0EBFD"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="3.5" width="10" height="5" rx="1" stroke="#5B2DB0" stroke-width="1.2"/><path d="M2.5 6h7" stroke="#5B2DB0" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="li-name">londonswitch1</div><div class="li-via">via eth1</div></div></div>
+          <div class="linked-item" onclick="goTo('list')"><div class="li-icon" style="background:#EAF2FE"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1.5" y="2" width="9" height="5.5" rx="1" stroke="#0055A8" stroke-width="1.2"/><path d="M3.5 8.5h5M6 7.5v1" stroke="#0055A8" stroke-width="1.2" stroke-linecap="round"/></svg></div><div><div class="li-name">moscow kvm switch</div><div class="li-via">IPMI</div></div></div>
+          <div class="linked-item" onclick="goTo('list')"><div class="li-icon" style="background:#FEF7E0"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v3.5M4 2.5l2-1.5 2 1.5" stroke="#8A6000" stroke-width="1.2" stroke-linecap="round"/><rect x="1" y="5.5" width="10" height="4.5" rx="1" stroke="#8A6000" stroke-width="1.2"/></svg></div><div><div class="li-name">[PDU]</div><div class="li-via">Power feed A</div></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── NAVIGATION
+function goTo(page) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('pg-' + page).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── TABS
+function switchTab(el, id) {
+  const hero = el.closest('.hero-card');
+  hero.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  hero.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+
+// ── TABLE FILTER
+function filterRows(v) {
+  const q = v.toLowerCase();
+  document.querySelectorAll('#tblBody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+function filterType(t) {
+  document.querySelectorAll('#tblBody tr').forEach(r => {
+    if (!t) { r.style.display = ''; return; }
+    const b = r.querySelector('.tbadge');
+    r.style.display = (b && b.textContent.toLowerCase().includes(t.toLowerCase())) ? '' : 'none';
+  });
+}
+
+// ── SELECTION
+function toggleAll(cb) {
+  document.querySelectorAll('#tblBody .cb').forEach(c => c.checked = cb.checked);
+  updateSel();
+}
+function updateSel() {
+  const n = document.querySelectorAll('#tblBody .cb:checked').length;
+  document.getElementById('selBar').classList.toggle('on', n > 0);
+  document.getElementById('selCount').textContent = n + ' выбрано';
+  document.querySelectorAll('#tblBody tr').forEach(r => {
+    const c = r.querySelector('.cb');
+    r.classList.toggle('sel', !!(c && c.checked));
+  });
+}
+function clearSel() {
+  document.querySelectorAll('.cb').forEach(c => c.checked = false);
+  document.getElementById('selBar').classList.remove('on');
+  document.querySelectorAll('#tblBody tr').forEach(r => r.classList.remove('sel'));
+}
+
+// ── CHIPS
+function toggleChip(el) { el.classList.toggle('on'); }
+</script>
+</body>
+</html>
